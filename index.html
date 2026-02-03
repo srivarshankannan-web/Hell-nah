@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Agreement</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+:root { --pink: #ff4d6d; }
+body {
+  margin: 0; height: 100vh; display: flex; justify-content: center;
+  align-items: center; background: #000;
+  color: white; font-family: 'Arial', sans-serif; text-align: center; 
+  overflow: hidden; transition: background 0.8s ease;
+}
+#bg-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: radial-gradient(circle at top, #1a1a1a, #000);
+  z-index: -1;
+}
+.box {
+  background: rgba(20,20,20,0.95); padding: 40px 25px; border-radius: 20px;
+  width: 85%; max-width: 380px; box-shadow: 0 0 40px rgba(255,77,109,0.2);
+  position: relative; z-index: 10; backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+h1 { font-size: 1.2rem; line-height: 1.5; margin-bottom: 25px; }
+.hint { font-size: 0.85rem; color: #aaa; font-style: italic; margin-bottom: 15px; display: block; }
+
+button {
+  padding: 12px 28px; margin: 10px; font-size: 16px; border-radius: 50px;
+  border: none; cursor: pointer; transition: transform 0.1s, opacity 0.5s; font-weight: bold;
+}
+.yes { background: var(--pink); color: white; }
+.no { background: #333; color: white; }
+
+.shake-effect { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+@keyframes shake {
+  10%, 90% { transform: translate3d(-1px, 0, 0); }
+  20%, 80% { transform: translate3d(2px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+  40%, 60% { transform: translate3d(4px, 0, 0); }
+}
+
+.sticker {
+  position: absolute; font-size: 50px; pointer-events: none;
+  animation: float 3s ease-in-out infinite; z-index: 5;
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-20px) rotate(10deg); }
+}
+.glitch { animation: glitch 0.2s linear infinite; color: #ff4d6d; }
+@keyframes glitch {
+  0% { transform: translate(2px, 0); }
+  50% { transform: translate(-2px, 0); }
+  100% { transform: translate(0); }
+}
+</style>
+</head>
+<body>
+
+<div id="bg-overlay"></div>
+<div id="sticker-container"></div>
+<div class="box" id="content"></div>
+
+<script>
+const content = document.getElementById("content");
+const bg = document.getElementById("bg-overlay");
+const stickerContainer = document.getElementById("sticker-container");
+
+// PERSISTENT COUNTERS
+let sessionDodges = 0; // Dodges in the current question screen
+let leaveClickCount = 0; // How many times she was forced to restart
+
+function setScene(color, emoji, shake = false) {
+  bg.style.background = color;
+  const box = document.querySelector('.box');
+  if(shake && box) {
+    box.classList.remove('shake-effect');
+    void box.offsetWidth; 
+    box.classList.add('shake-effect');
+  }
+  if(emoji) {
+    const s = document.createElement("div");
+    s.className = "sticker";
+    s.innerText = emoji;
+    s.style.left = Math.random() * 80 + 10 + "%";
+    s.style.top = Math.random() * 80 + 10 + "%";
+    stickerContainer.appendChild(s);
+  }
+}
+
+function start() {
+  sessionDodges = 0; // Reset dodges for the new round
+  stickerContainer.innerHTML = "";
+  setScene("radial-gradient(circle at top, #1a1a1a, #000)", "🤨");
+  content.innerHTML = `
+    <h1>What do you want?</h1>
+    <button class="yes" onclick="lovePath()">Love ❤️</button>
+    <button class="no" onclick="lustPath()">Lust 🔥</button>
+  `;
+}
+
+// FORCED RESTART LOGIC
+function forceRestart() {
+  leaveClickCount++;
+  if (leaveClickCount >= 5) {
+    finalMessage();
+  } else {
+    start();
+  }
+}
+
+// BRANCHES
+function lovePath() {
+  setScene("radial-gradient(circle at top, #301a1a, #000)", "🚫");
+  content.innerHTML = `
+    <h1>Just so you know I am not in love do u still accept it ??</h1>
+    <button class="yes" onclick="loveStep2()">Yes</button>
+    <button class="no" onclick="start()">No</button>
+  `;
+}
+
+function loveStep2() {
+  setScene("radial-gradient(circle at top, #501010, #000)", "💀", true);
+  content.innerHTML = `
+    <span class="hint">"Your desire to get your answer through this is in your will power to endure hardships."</span>
+    <h1 class="glitch">you are going to suffer !!! Get ready !!! And I ain’t gonna stay if Iam not satisfied with this relationship !!</h1>
+    <button class="yes" onclick="loveStep3()">Yes</button>
+    <button class="no" onclick="start()">No</button>
+  `;
+}
+
+function loveStep3() {
+  setScene("radial-gradient(circle at top, #800000, #000)", "⚠️");
+  content.innerHTML = `
+    <h1>I hope you will take responsibility for your actions cause I did not desire it !!</h1>
+    <button class="yes" onclick="finalComply()">Yes</button>
+    <button class="no" onclick="start()">No</button>
+  `;
+}
+
+function lustPath() {
+  setScene("radial-gradient(circle at top, #2e1a30, #000)", "😈");
+  content.innerHTML = `
+    <h1>we are on the same page I guess !!! it’s better to leave if it not your intention cause I am not in love and i ain’t gonna marry you !!</h1>
+    <button class="yes" onclick="lustStep2()">Yes</button>
+    <button class="no" onclick="start()">No</button>
+  `;
+}
+
+function lustStep2() {
+  setScene("radial-gradient(circle at top, #4a1050, #000)", "⚖️", true);
+  content.innerHTML = `
+    <span class="hint">"Your desire to get your answer through this is in your will power to endure hardships."</span>
+    <h1>are you sure this is your decision ? U gotta take full responsibility for your actions !!</h1>
+    <button class="yes" onclick="lustStep3()">Yes</button>
+    <button class="no" onclick="start()">No</button>
+  `;
+}
+
+function lustStep3() {
+  setScene("radial-gradient(circle at top, #1a301a, #000)", "😏");
+  content.innerHTML = `
+    <h1>Good 😄 I hope this dosent end bad !!</h1>
+    <button class="yes" onclick="finalComply()">Yes</button>
+  `;
+}
+
+// FINAL COMPLY LOGIC
+function finalComply() {
+  setScene("radial-gradient(circle at top, #ff4d6d, #200)", "🏃‍♂️");
+  content.innerHTML = `
+    <h1>do u comply ?? cause I don’t wanna hurt you !! you are free to leave !!</h1>
+    <button class="yes" id="runaway-yes">Yes</button>
+    <button class="no" onclick="forceRestart()">Leave</button>
+  `;
+  
+  const yesBtn = document.getElementById("runaway-yes");
+  
+  const moveBtn = () => {
+    sessionDodges++;
+    
+    // After 5 dodges, make the Yes button disappear
+    if (sessionDodges >= 5) {
+        yesBtn.style.opacity = "0";
+        yesBtn.style.pointerEvents = "none";
+        setScene(bg.style.background, "👻"); // Ghost emoji for disappearing
+        return;
+    }
+
+    const x = Math.random() * (window.innerWidth - yesBtn.offsetWidth - 50);
+    const y = Math.random() * (window.innerHeight - yesBtn.offsetHeight - 50);
+    yesBtn.style.position = "fixed";
+    yesBtn.style.left = x + "px";
+    yesBtn.style.top = y + "px";
+    setScene(bg.style.background, "😂");
+  };
+
+  yesBtn.addEventListener("mouseover", moveBtn);
+  yesBtn.addEventListener("touchstart", moveBtn);
+}
+
+function finalMessage() {
+  stickerContainer.innerHTML = "";
+  setScene("black", "🏠", true);
+  content.innerHTML = `
+    <h1 style="font-size: 18px; color: #ff4d6d; line-height: 1.6;">
+        Any technical error with website please go to the creators house to solve the problem.
+    </h1>
+    <button class="no" onclick="location.reload()">Restart System</button>
+  `;
+}
+
+start();
+</script>
+
+</body>
+</html>
